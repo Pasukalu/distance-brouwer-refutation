@@ -1,5 +1,7 @@
 # Originality audit
 
+> Update (2026-12-19): The literature distinction below has been resolved. The primary paper reports counterexamples to Question 1 in §4; the formal Conjecture 1 is different. See [the updated research audit](../AUDIT.md#established-scope). The earlier search notes are retained for provenance.
+
 **Date:** 2026-11-26. **Method:** Crossref REST API, OpenAlex, Semantic Scholar, Unpaywall, zbMATH Open API, arXiv API, publisher pages. MathSciNet and Google Scholar require authenticated access and were **not** searched; the audit below is therefore not exhaustive, and no statement here should be read as a certified novelty claim.
 
 ## 1. The two inequalities and their provenance
@@ -8,7 +10,7 @@
 |---|---|---|
 | Signless inequality $M_k^Q(G)\le W(G)+\binom{k+2}{3}$ | Alhevaz, Baghipur, Ganie, Pirzada, *Linear Multilinear Algebra* **69**(13) (2021) 2423–2440, DOI `10.1080/03081087.2019.1679074` | Metadata verified. **Full text is paywalled** (Unpaywall: `is_oa=false`, no repository copy; T&F returned 403). Abstract (Semantic Scholar + OpenAlex): the authors obtain bounds for $M_k$ and $N_k$ in terms of $n$ and the transmission, "propose a Brouwer-type conjecture for $M_k(G)$", and "show that it holds for graphs of diameter one and graphs of diameter two for all $k$", plus $k=n-1,n$ for all graphs and some results for $r$-transmission-regular graphs. **The exact final conjecture could not be read.** |
 | Laplacian inequality $U_r(G)\le W(G)+\binom{r+2}{3}$ | Zhou, Wang, Chai, *Comput. Appl. Math.* **44**(3) (2025), **article 138**, DOI `10.1007/s40314-025-03095-0` | Metadata verified via Crossref (title, authors, volume, issue, article number, date 2025-01-25). Full text not accessed. |
-| Same Laplacian inequality, diameter 3/4 case | Zhang, Wang, Miao, *J. Comb. Optim.* **52**(5) (2026), **article 53**, DOI `10.1007/s10878-026-01488-3`, published 2026-11-11 | Metadata verified via Crossref. |
+| Restated non-path distance signless inequality, diameter 3/4 case | Zhang, Wang, Miao, *J. Comb. Optim.* **52**(5) (2026), **article 53**, DOI `10.1007/s10878-026-01488-3`, published 2026-11-11 | Metadata verified via Crossref. |
 | Distance-Laplacian analog, prior refutation | Huang, *AIMS Math.* **11**(10) (2026) 33617–33633, DOI `10.3934/math.20261314`, arXiv:2606.06945 | Metadata verified via Crossref. The manuscript's own summary of Huang's theorem lists the exceptions $K_{1,3}$ ($r=2$) and $K_{1,4}$ ($r=3$), i.e. **the Laplacian inequality was already known to fail**. |
 | Uniform caterpillars | Alali, Rani, Mir, Nisar, *AIMS Math.* **11**(5) (2026) 15199–15214, DOI `10.3934/math.2026625` | Metadata verified via Crossref. |
 | Brouwer's Laplacian conjecture (background) | Kothari, Tudose, arXiv:2606.12197 | Preprint; cited as "On Brouwer's Laplacian conjecture" (the earlier manuscript entry with different authors/title was corrected). Status of the claimed proof not independently assessed. |

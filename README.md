@@ -1,16 +1,19 @@
-# Disproving and Correcting the Distance Laplacian and Distance Signless Laplacian Brouwer-Type Conjectures
+# Two Distance-Spectral Bounds: Exact Counterexamples, Classification Through Order Seven, and Alternative Bounds
 
 [![Build papers](https://github.com/Pasukalu/distance-brouwer-refutation/actions/workflows/build-papers.yml/badge.svg)](https://github.com/Pasukalu/distance-brouwer-refutation/actions/workflows/build-papers.yml)
 [![Verify Lean proofs](https://github.com/Pasukalu/distance-brouwer-refutation/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/Pasukalu/distance-brouwer-refutation/actions/workflows/verify-lean.yml)
 [![Lean 4](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](https://lean-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-This repository contains arithmetic certificates, numerical $n \le 7$ census ($994$ non-isomorphic connected graphs), publication-quality figures, and structural correction of two published spectral graph theory conjectures:
+This repository studies two Brouwer-type distance-spectral upper bounds:
 
-1. **Alhevaz, Baghipur, Ganie, and Pirzada (2021)** (*Linear and Multilinear Algebra* **69**(13), 2423–2440, [doi:10.1080/03081087.2019.1679074](https://doi.org/10.1080/03081087.2019.1679074); studied for diameters 3 and 4 in *J. Comb. Optim.* **52**(5), Art. 53, 2026): for every connected non-path graph $G$ and $1 \le k \le n$,
-   $$M_k^Q(G) = \sum_{i=1}^k \rho_i^Q(G) \le W(G) + \binom{k+2}{3}.$$
-2. **Zhou, Wang, and Chai (2025)** (*Computational and Applied Mathematics* **44**(3), Art. 138, [doi:10.1007/s40314-025-03095-0](https://doi.org/10.1007/s40314-025-03095-0); explicit exceptions $K_{1,3}$ at $r=2$ and $K_{1,4}$ at $r=3$ already reported by [Huang (2026)](https://doi.org/10.3934/math.20261314), arXiv:2606.06945): for every connected graph $G$ and $1 \le r \le n$,
-   $$U_r(G) = \sum_{i=1}^r \partial_i^L(G) \le W(G) + \binom{r+2}{3}.$$
+1. **Distance signless Laplacian.** [Alhevaz, Baghipur, Ganie, and Pirzada (2021)](https://doi.org/10.1080/03081087.2019.1679074) posed the following bound as **Question 1**, for connected non-path graphs and $2\le k\le n$. The authors already reported computational counterexamples at $k=3,4$ in §4. [Zhang, Wang, and Miao (2026)](https://doi.org/10.1007/s10878-026-01488-3) studied a restatement with $1\le k\le n$:
+   $$M_k^Q(G)=\sum_{i=1}^k \rho_i^Q(G)\le W(G)+\binom{k+2}{3}.$$
+   The original formal **Conjecture 1** instead uses $W(G)+\binom{k+1}{2}\bigl(n-(2k+1)/3\bigr)$ and includes paths. The signless examples here concern the Question 1 bound, not the formal conjecture.
+2. **Distance Laplacian.** [Zhou, Wang, and Chai (2025)](https://doi.org/10.1007/s40314-025-03095-0) conjectured the corresponding bound for connected graphs. [Huang (2026)](https://doi.org/10.3934/math.20261314) already reported exceptions $K_{1,3}$ at $r=2$ and $K_{1,4}$ at $r=3$:
+   $$U_r(G)=\sum_{i=1}^r\partial_i^L(G)\le W(G)+\binom{r+2}{3}.$$
+
+[English manuscript](paper/paper_en.pdf) · [中文论文](paper/paper_zh.pdf) · [Research audit](AUDIT.md)
 
 ## Main Results
 
@@ -18,13 +21,14 @@ This repository contains arithmetic certificates, numerical $n \le 7$ census ($9
   - $D^L(G)$ violations: $0$ ($n=3$), $2$ ($n=4$), $6$ ($n=5$), $19$ ($n=6$), $61$ ($n=7$).
   - $D^Q(G)$ non-path violations: $0$ ($n \le 5$), $6$ ($n=6$, led by unicyclic $L(3,3)$ and broom tree $B(4,2)$), $16$ ($n=7$, including **100% (9/9)** of all diameter-5 non-path graphs).
   - Corrected universal bound violations: **0 / 994**.
-- **Catastrophic $\Theta(n^3)$ Simultaneous Refutation:**
-  Pure Schur diagonal majorization proves simultaneous $\Theta(n^3)$ failure on paths $P_n$ ($n \ge 9$), non-path broom trees $B(n-2,2)$ ($n \ge 10$), and unicyclic lollipops $L(3, n-3)$ ($n \ge 12$), with asymptotic excess at least $(\frac{\sqrt{3}}{2} - \frac{5}{6}) n^3 \approx 0.032692\,n^3$.
-- **Corrected Universal Theorem:**
-  For every connected graph $G$ of order $n \ge 2$ and diameter $D = \operatorname{diam}(G)$, and every $1 \le r \le n$,
+- **Families with $\Theta(n^3)$ excess:**
+  Schur diagonal majorization gives $\Theta(n^3)$ excess for both studied bounds on brooms $B(n-2,2)$ ($n\ge10$) and lollipops $L(3,n-3)$ ($n\ge12$, also $n=10$). It gives the same growth for the Laplacian bound on paths $P_n$ ($n\ge9$), which are outside the signless question. The asymptotic excess is at least $(\frac{\sqrt{3}}2-\frac56)n^3-O(n^2)$.
+- **Alternative diameter-dependent bounds:**
+  Under the ordinary graph Brouwer inequalities (see below), for every connected graph $G$ of order $n \ge 2$ and diameter $D = \operatorname{diam}(G)$, and every $1 \le r \le n$,
   $$U_r(G) \le W(G) + D\binom{r+1}{2}, \qquad M_r^Q(G) \le W(G) + D\binom{r+1}{2}.$$
+  The Laplacian and signless bounds respectively use [Kothari–Tudose](https://arxiv.org/abs/2606.12197) and [Yuan–Zhang](https://arxiv.org/abs/2609.31355). An unconditional distance Laplacian fallback is $U_r(G)\le W(G)+\binom{r+1}{2}+(D-1)nr/2$.
 - **Lean 4 arithmetic verification (18 audited theorems):**
-  Integer certificates, the scaled majorization/Bessel core lemma, the path/broom/lollipop family inequalities and the corrected-bound core lemmas are kernel-checked with zero `sorry`; every audited theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (the `#print axioms` output is in the public CI log). Real spectral theory, the graph-to-matrix bridge, the full census and the universal graph-level statements are **not** formalized. The numerical census is not an exact spectral proof; priority for the signless counterexamples remains unverified. Paths are excluded from the signless inequality.
+  Integer certificates, the scaled majorization/Bessel core lemma, the path/broom/lollipop family inequalities and the corrected-bound core lemmas are kernel-checked with zero `sorry`; every audited theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (the `#print axioms` output is in the public CI log). Real spectral theory, the graph-to-matrix bridge, the full census and the universal graph-level statements are **not** formalized. The floating-point census is supplemented by a separate rational interval check. No first-refutation claim is made.
 
 ## Repository Structure
 
@@ -34,7 +38,7 @@ This repository contains arithmetic certificates, numerical $n \le 7$ census ($9
 │   ├── lean-toolchain                  # Lean 4.36.0
 │   ├── lakefile.toml                   # Zero-dependency Lake build config
 │   ├── DistanceBrouwerRefutation.lean  # 15 core theorems + #print axioms audit
-│   └── KyFanSpectral.lean              # Bessel's inequality, Ky Fan Maximum Principle, distance decomp
+│   └── KyFanSpectral.lean              # Integer Bessel/Ky Fan lemmas and arithmetic distance decomposition
 ├── cpp/
 │   └── enum_n7.cpp                     # Exact isomorphism-free enumerator of all 853 connected 7-vertex graphs
 ├── python/
@@ -69,6 +73,7 @@ g++ -O3 cpp/enum_n7.cpp -o enum_n7 && ./enum_n7 > n7_masks.txt
 python3 -m pip install -r requirements.txt
 python3 python/verify_all.py
 python3 python/analyze_n7_and_plot.py
+python3 python/phase2_exact_atlas.py
 
 # 4. Compile English & Chinese papers
 (cd paper && lualatex paper_en.tex && lualatex paper_en.tex && lualatex paper_zh.tex && lualatex paper_zh.tex)
@@ -77,7 +82,7 @@ python3 python/analyze_n7_and_plot.py
 
 ## Independent verification (phase 3)
 
-A second implementation (`verification/phase3_independent.py`, no shared code with `python/verify_all.py`) regenerates the graph set from scratch, recomputes every spectrum and re-verifies every certificate. It is run in CI on each push. Results on 2026-11-26:
+A second implementation (`verification/phase3_independent.py`, no shared code with `python/verify_all.py`) regenerates the graph set from scratch, recomputes every spectrum and re-verifies every certificate. The numerical workflow runs it for relevant changes. Separately, the [interval census](python/phase2_exact_atlas.py) verifies the graph-level counts using integer characteristic polynomials and rational root intervals on all 995 NetworkX atlas graphs of orders 2–7 that are connected. Results:
 
 | Check | Result |
 |---|---|
@@ -88,10 +93,10 @@ A second implementation (`verification/phase3_independent.py`, no shared code wi
 | Diameter-5 non-path graphs at $n=7$ | 9, all 9 violate both inequalities |
 | Six rational certificates | all orthogonal, all strict (exact arithmetic) |
 | Corrected bound, random graphs $8\le n\le13$ | 0 / 3,600 violations, minimum slack 9.71 |
-| $\Theta(n^3)$ families, $n\le150$ | violation for every tested $n$; excess/$n^3\to0.0309$ |
+| $\Theta(n^3)$ families, $n\le150$ | Distance Laplacian numerical check at $r=2\lfloor n/3\rfloor$: violations throughout the tested ranges |
 
 Reports: [peer review](verification/peer-review-report.md), [originality audit](verification/originality-audit.md), [formalization coverage](verification/formalization-coverage.md), [submission readiness](verification/submission-readiness.md).
 
 ## Audit status
 
-The checked-in PDFs predate the audit revisions until rebuilt. Consult the LaTeX sources and CI artifacts. No claim of priority is made for the known distance Laplacian counterexamples. See `AUDIT.md` for remaining proof obligations.
+The checked-in PDFs correspond to the LaTeX sources on this branch. See [AUDIT.md](AUDIT.md) for the literature distinction, coverage, and remaining publication checks.

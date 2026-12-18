@@ -152,8 +152,8 @@ dq_pcts = [100 * stats_out[n]["dq_nonpath_viol"] / max(1, stats_out[n]["total"] 
 corr_pcts = [0.0 for _ in ns]
 
 b1 = ax1.bar(x - w, dl_pcts, width=w, color="#1f4e79", label=r"Zhou et al. ($D^L$)")
-b2 = ax1.bar(x, dq_pcts, width=w, color="#c0392b", label=r"Alhevaz et al. ($D^Q$, non-path)")
-b3 = ax1.bar(x + w, corr_pcts, width=w, color="#27ae60", label=r"Corrected Bound (Thm. 5.1)")
+b2 = ax1.bar(x, dq_pcts, width=w, color="#c0392b", label=r"Question 1 ($D^Q$, non-path)")
+b3 = ax1.bar(x + w, corr_pcts, width=w, color="#27ae60", label=r"Alternative Bound")
 for bar, n_val in zip(b1, ns):
     c = stats_out[n_val]["dl_viol"]
     if c > 0:
@@ -165,7 +165,7 @@ for bar, n_val in zip(b2, ns):
 ax1.set_xticks(x)
 ax1.set_xticklabels([f"n={n}\n({stats_out[n]['total']})" for n in ns])
 ax1.set_ylabel("Violating Graphs (%)")
-ax1.set_title("(a) Exhaustive Refutation Rate ($n \\leq 7$, 994 Graphs)")
+ax1.set_title("(a) Exhaustive Violation Rate ($n \\leq 7$, 994 Graphs)")
 ax1.set_ylim(0, 46)
 ax1.legend(frameon=False, loc="upper right")
 ax1.grid(axis="y", linestyle="--", alpha=0.35)
@@ -175,7 +175,7 @@ xd = np.arange(len(diams))
 dl_d = [100 * by_diam_n7[d][1] / by_diam_n7[d][0] for d in diams]
 dq_d = [100 * by_diam_n7[d][2] / max(1, by_diam_n7[d][0] - (1 if d == 6 else 0)) for d in diams]
 ax2.bar(xd - 0.18, dl_d, width=0.36, color="#1f4e79", label=r"Zhou et al. ($D^L$)")
-ax2.bar(xd + 0.18, dq_d, width=0.36, color="#c0392b", label=r"Alhevaz et al. ($D^Q$, non-path)")
+ax2.bar(xd + 0.18, dq_d, width=0.36, color="#c0392b", label=r"Question 1 ($D^Q$, non-path)")
 ax2.set_xticks(xd)
 ax2.set_xticklabels([f"D={d}\n({by_diam_n7[d][0]})" for d in diams])
 ax2.set_ylabel("Violating Graphs (%)")
@@ -233,10 +233,10 @@ ax.plot(n_vals, dl_broom_opt, "o-", color="#1f4e79", lw=2, ms=4, label=r"$B(n-2,
 ax.plot(n_vals, dq_broom_opt, "s--", color="#c0392b", lw=2, ms=4, label=r"$B(n-2,2)$: max $D^Q$ excess $/ n^3$")
 ax.plot(n_vals, schur_broom_opt, "^:", color="#8e44ad", lw=1.8, ms=4, label=r"$B(n-2,2)$: Schur diagonal excess $/ n^3$")
 ax.axhline(sqrt(3)/2 - 5/6, color="#27ae60", ls="-.", lw=1.5, label=r"Analytical Schur limit $\frac{\sqrt{3}}{2}-\frac{5}{6} \approx 0.03269$")
-ax.axhline(5/162, color="#7f8c8d", ls=":", lw=1.3, label=r"Lean-verified $r=2\lfloor n/3\rfloor$ limit $\frac{5}{162} \approx 0.03086$")
+ax.axhline(5/162, color="#7f8c8d", ls=":", lw=1.3, label=r"Schur limit at $r=2\lfloor n/3\rfloor$: $\frac{5}{162} \approx 0.03086$")
 ax.set_xlabel("Order $n$")
 ax.set_ylabel(r"Normalized Violation $\mathrm{Excess} / n^3$")
-ax.set_title(r"Catastrophic $\Theta(n^3)$ Violation on Non-Path Broom Trees $B(n-2,2)$")
+ax.set_title(r"$\Theta(n^3)$ Violation on Non-Path Broom Trees $B(n-2,2)$")
 ax.set_ylim(0.015, 0.042)
 ax.legend(frameon=False, loc="lower right")
 ax.grid(True, linestyle="--", alpha=0.35)
@@ -263,15 +263,15 @@ conj_rhs = [W + comb(int(r)+2, 3) for r in rs]
 corr_rhs = [W + diam * comb(int(r)+1, 2) for r in rs]
 
 fig, ax = plt.subplots(figsize=(7.2, 4.0))
-ax.plot(rs, corr_rhs, "-", color="#27ae60", lw=2.2, label=r"Corrected Bound $W + D\binom{r+1}{2}$ (Thm. 5.1)")
+ax.plot(rs, corr_rhs, "-", color="#27ae60", lw=2.2, label=r"Alternative Bound $W + D\binom{r+1}{2}$")
 ax.plot(rs, uL, "-", color="#1f4e79", lw=2.0, label=r"Distance Laplacian $U_r(B(28,2))$")
 ax.plot(rs, uQ, "--", color="#c0392b", lw=1.8, label=r"Distance Signless Laplacian $M_r^Q(B(28,2))$")
 ax.plot(rs, diag_sum, ":", color="#8e44ad", lw=1.6, label=r"Schur Diagonal Lower Bound $\sum_{v\in S}\mathrm{Tr}(v)$")
-ax.plot(rs, conj_rhs, "-.", color="#e67e22", lw=2.0, label=r"Refuted Conjectured Bound $W + \binom{r+2}{3}$")
+ax.plot(rs, conj_rhs, "-.", color="#e67e22", lw=2.0, label=r"Violated Upper Bound $W + \binom{r+2}{3}$")
 ax.fill_between(rs, conj_rhs, uL, where=[a > b for a, b in zip(uL, conj_rhs)], color="#e74c3c", alpha=0.18, label="Violation Region")
 ax.set_xlabel("Number of Eigenvalues $r$")
 ax.set_ylabel("Spectral Sum / Bound Value")
-ax.set_title(r"Spectral Sums vs. Refuted and Corrected Bounds on Non-Path Tree $B(28,2)$ ($n=30, D=28$)")
+ax.set_title(r"Spectral Sums vs. Studied Bounds on Non-Path Tree $B(28,2)$ ($n=30, D=28$)")
 ax.legend(frameon=False, loc="upper left", fontsize=8.5)
 ax.grid(True, linestyle="--", alpha=0.35)
 plt.tight_layout()

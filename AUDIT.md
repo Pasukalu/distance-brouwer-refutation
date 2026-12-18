@@ -1,13 +1,13 @@
 # Research audit and proof obligations
 
-Updated 2026-11-26 (phase 3). Full details: `verification/peer-review-report.md`, `verification/originality-audit.md`, `verification/formalization-coverage.md`, `verification/submission-readiness.md`.
+Updated 2026-12-19 after the scope review. The phase-3 reports linked below document the earlier review. Full details: `verification/peer-review-report.md`, `verification/originality-audit.md`, `verification/formalization-coverage.md`, `verification/submission-readiness.md`.
 
 ## Established scope
 
 - Concrete integer Rayleigh certificates give strict counterexamples by the real Ky Fan inequality. All six certificates are verified exactly (orthogonal, strict) by `verification/phase3_independent.py`.
 - **Priority (Laplacian side).** Huang (2026), AIMS Math. **11**(10) 33617–33633, DOI `10.3934/math.20261314`, arXiv:2606.06945, already records the exceptions $K_{1,3}$ ($r=2$) and $K_{1,4}$ ($r=3$). No priority is claimed for refuting the distance Laplacian inequality; this work extends that refutation.
-- **Priority (signless side).** The full text of Alhevaz et al. (2021) is paywalled (Unpaywall: no OA copy; T&F 403; zbMATH API returns metadata only), so its exact final conjecture could not be read. What *is* verified (2026-11-26): two independent 2026 papers attribute the non-path inequality to that paper in the form used here --- Zhang, Wang and Miao, *J. Comb. Optim.* **52**(5), Art. 53, DOI `10.1007/s10878-026-01488-3` ("for any graph G that is not a path and 1 ≤ k ≤ n"), and Mushtaq, Pirzada and Khan, *Rev. Un. Mat. Argentina* **69**(1) 193--202, DOI `10.33044/revuma.5147` ("for any k = 2,...,n"). The admissible range is therefore **not fixed** by the secondary literature (1..n vs 2..n), and a draft PR (#2) claim that §4 already lists k=3,4 counterexamples remains **unverified and is not adopted**. The object studied here is quoted as "the inequality of [ABGP 2021]"; every counterexample reported occurs at k ≥ 3 and is valid under either reading.
-- The numerical census is not a certified spectral classification. Exact graph isomorphism checks do not establish the sign of a floating-point spectral excess; the smallest observed margins are $0.0283$ (original bounds) and $9.71$ (corrected bound), far above numerical error but not exact proofs.
+- **Scope and priority (signless side).** [Alhevaz et al. (2021), §4](https://www.academia.edu/99033406/Brouwer_type_conjecture_for_the_eigenvalues_of_distance_signless_Laplacian_matrix_of_a_graph) confirms that the authors already reported computational counterexamples to **Question 1** for $k=3,4$. That question concerns $W(G)+\binom{k+2}{3}$ on connected non-path graphs and $2\le k\le n$. Their formal **Conjecture 1** concerns $W(G)+\binom{k+1}{2}\bigl(n-(2k+1)/3\bigr)$ on all connected graphs and $1\le k\le n$. [Zhang, Wang and Miao (2026)](https://doi.org/10.1007/s10878-026-01488-3) restated the Question 1 bound with $1\le k\le n$. This work studies the Question 1 bound; it does not refute the formal conjecture or claim priority for refuting Question 1.
+- The original floating-point census is not a proof of spectral classification. The separate rational-interval atlas check covers all 995 connected graphs of orders 2–7, with no unresolved graph-level classifications.
 - Paths are outside the domain of the signless inequality.
 - Lean checks arithmetic statements, not the real spectral theorem, and not the graph-to-matrix bridge.
 
@@ -27,8 +27,7 @@ Updated 2026-11-26 (phase 3). Full details: `verification/peer-review-report.md`
 
 ## Remaining publication gates
 
-- **Read Alhevaz et al. (2021) §4** and finalise the wording of the signless "conjecture".
-- Rebuild both PDFs (done automatically by CI) and re-release.
+- Before any new release, confirm the revised PDFs and update publication metadata. The existing release was not changed by this revision.
 - Author identity, affiliation, ORCID, licence and the final AI disclosure statement: require the human author.
 - Record one authenticated MathSciNet/zbMATH search and a "Note added" paragraph before submission.
 - The corrected universal bound is conditional on two 2026 arXiv preprints (Kothari–Tudose, arXiv:2606.12197; Yuan–Zhang, arXiv:2609.31355); the paper states the unconditional fallback bound as well.

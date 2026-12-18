@@ -1,6 +1,6 @@
 {
-  "title": "Disproving and Correcting the Distance Laplacian and Distance Signless Laplacian Brouwer-Type Conjectures",
-  "description": "Research manuscript and software with exact integer counterexample certificates, numerical graph census, and analytical distance spectral inequalities. Huang (2026) already reported distance Laplacian counterexamples. Priority of the signless counterexamples is unverified. Lean checks arithmetic certificates and auxiliary lemmas; full real spectral theory and graph-level conclusions are not formally verified.",
+  "title": "Two Distance-Spectral Bounds: Exact Counterexamples, Classification Through Order Seven, and Alternative Bounds",
+  "description": "Research manuscript and software on two Brouwer-type distance spectral bounds, with exact rational counterexample certificates, a rational-interval classification through order seven, asymptotic families, and alternative bounds. The signless examples concern Alhevaz et al.’s Question 1, not their formal Conjecture 1. Lean checks arithmetic certificates and auxiliary lemmas, not the full real spectral or graph-level results.",
   "creators": [
     {
       "name": "Pasukalu",
