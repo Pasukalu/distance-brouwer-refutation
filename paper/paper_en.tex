@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-We study two Brouwer-type bounds on sums of the largest eigenvalues of distance matrices: the distance Laplacian conjecture of Zhou, Wang, and Chai (2025), and the non-path distance signless Laplacian bound posed as Question~1 by Alhevaz, Baghipur, Ganie, and Pirzada (2021). Huang (2026) already gave counterexamples on the Laplacian side; the original authors of Question~1 reported computational counterexamples on the signless side. The latter bound is distinct from their formal Conjecture~1. We classify violations on all $995$ non-isomorphic connected graphs of orders $2$ through $7$, using rational isolating intervals for eigenvalues. On the Laplacian side the first violations are $P_4$ and $K_{1,3}$; on the signless side the first are six non-path graphs of order $6$. At order $7$, the respective counts are $61$ and $16$, with all nine diameter-$5$ non-path graphs violating both bounds. We give six explicit rational Rayleigh certificates, and show excess of order $\Theta(n^3)$ on families of brooms and lollipops by Schur diagonal majorization. The same two numerical inequalities fail on long paths, but only the Laplacian conjecture applies to paths. Using distance-threshold decompositions and two recent preprints on ordinary Brouwer inequalities, we derive the alternative bound $W(G)+\diam(G)\binom{r+1}{2}$ for each matrix. We also give an unconditional distance Laplacian bound. The companion Lean~4 code checks integer certificates and auxiliary lemmas, not the general real spectral or graph-level results.
+We study two Brouwer-type bounds on sums of the largest eigenvalues of distance matrices: the distance Laplacian conjecture of Zhou, Wang, and Chai (2025), and the non-path distance signless Laplacian bound posed as Question~1 by Alhevaz, Baghipur, Ganie, and Pirzada (2021). Huang (2026) already gave counterexamples on the Laplacian side; the original authors of Question~1 reported computational counterexamples on the signless side. The latter bound is distinct from their formal Conjecture~1. We classify violations on all $995$ non-isomorphic connected graphs of orders $2$ through $7$, using rational isolating intervals for eigenvalues. On the Laplacian side the first violations are $P_4$ and $K_{1,3}$; on the signless side the first are six non-path graphs of order $6$. At order $7$, the respective counts are $61$ and $16$, with all nine diameter-$5$ non-path graphs violating both bounds. We give six explicit rational Rayleigh certificates, and show excess of order $\Theta(n^3)$ on families of brooms and lollipops by Schur diagonal majorization. The same two numerical inequalities fail on long paths, but only the Laplacian conjecture applies to paths. Using distance-threshold decompositions and two recent preprints on ordinary Brouwer inequalities, we derive the alternative bound $W(G)+\diam(G)\binom{r+1}{2}$ for each matrix. We also give unconditional bounds for both matrices using only the edge counts of the distance-threshold graphs. The companion Lean~4 code checks integer certificates and auxiliary lemmas, not the general real spectral or graph-level results.
 
 \noindent\textbf{Keywords:} Distance Laplacian matrix; Distance signless Laplacian matrix; Brouwer's conjecture; Wiener index; Schur majorization; Ky Fan inequality; Lean~4 formal verification.
 
@@ -210,12 +210,24 @@ U_r(G) \le W(G) + D \binom{r+1}{2}.
 M_r^Q(G) \le W(G) + D \binom{r+1}{2}.
 \end{equation}
 \end{enumerate}
-Unconditionally (using only Bai's Grone--Merris theorem \cite{Bai2011}), $U_r(G) \le W(G) + \binom{r+1}{2} + (D-1)\frac{nr}{2}$.
 \end{theorem}
 \begin{proof}
 By Lemma~\ref{lem:decomp} and Ky Fan subadditivity, \eqref{eq:corr-DL} reduces to $rn - \binom{n}{2} \le \binom{r+1}{2}$, which holds for all integers $n,r$ since $2\bigl[\binom{r+1}{2} - (rn - \binom{n}{2})\bigr] = (n-r)(n-r-1) \ge 0$. Similarly, since $(n-2)I + J$ has eigenvalues $(2n-2)^{(1)}, (n-2)^{(n-1)}$, \eqref{eq:corr-DQ} reduces to $rn + n - 2r - \binom{n}{2} \le \binom{r+1}{2}$, i.e.\ $(x-2)(x-3) + 2(n-3) \ge 0$ for $x = n-r$ and $n \ge 3$ (and directly for $n=2$).
 \end{proof}
 
+\begin{theorem}[Unconditional threshold-layer bounds]\label{thm:unconditional}
+Let $G$ be a connected graph of order $n\ge 2$ and diameter $D$. For $2\le s\le D$, write $m_s=|E(Y_s)|$, where $Y_s$ joins pairs at $G$-distance at least $s$. Set $t_L=n\min(r,n-1)$ and $t_Q=n+(n-2)r$. Then for $1\le r\le n$,
+\begin{align}
+ U_r(G) &\le t_L+\sum_{s=2}^D\min(2m_s,t_L), \label{eq:unconditionalL}\\
+ M_r^Q(G) &\le t_Q+\sum_{s=2}^D\min(2m_s,t_Q). \label{eq:unconditionalQ}
+\end{align}
+Each right-hand side is bounded by $W(G)+t-\binom n2+(D-1)\lfloor t/2\rfloor$, with its corresponding $t$. For $D=1$ the two bounds are equalities.
+\end{theorem}
+\begin{proof}
+For a threshold graph $H=Y_s$, adding edge $\{u,v\}$ adds $(e_u-e_v)(e_u-e_v)^\top$ to $L(H)$ and $(e_u+e_v)(e_u+e_v)^\top$ to $Q(H)$, where $e_u$ is a coordinate vector. Each update is positive semidefinite. Completing $H$ to $K_n$ therefore bounds its top-$r$ sums by the complete-graph sums $t_L$ and $t_Q$. The matrices are positive semidefinite and each has trace $2m_s$, giving the other bound in each minimum. In the decomposition of Lemma~\ref{lem:decomp}, the first layer is $K_n$ itself; Ky Fan subadditivity gives \eqref{eq:unconditionalL} and \eqref{eq:unconditionalQ}. Finally, $\min(2m_s,t)=m_s+\min(m_s,t-m_s)\le m_s+\lfloor t/2\rfloor$ and $\sum_{s=2}^D m_s=W(G)-\binom n2$. If $D=1$, there are no remaining layers.
+\end{proof}
+
+For the Laplacian, $t_L\le nr$, and the complete-graph estimate in the preceding proof yields the earlier fallback $U_r(G)\le W(G)+\binom{r+1}{2}+(D-1)nr/2$. The new layer-by-layer bounds do not use either ordinary Brouwer inequality. They need not be tighter than the conditional bounds of Theorem~\ref{thm:corrected}.
 Figure~\ref{fig:profile} compares the spectral sums against the refuted and corrected bounds across all $r = 1,\dots,30$ on the non-path tree $B(28,2)$.
 
 \begin{figure}[!htbp]
@@ -226,10 +238,10 @@ Figure~\ref{fig:profile} compares the spectral sums against the refuted and corr
 \end{figure}
 
 \paragraph{Conditional dependence and independent reproduction.}
-Both ingredients of Theorem~\ref{thm:corrected} --- the Laplacian Brouwer inequality of \cite{KT2026} and its signless counterpart of \cite{SignlessBrouwer2026} --- are 2026 arXiv preprints at the time of writing, so the two displays are conditional on them; the fallback bound stated after them is unconditional. The corrected bound was additionally tested on all $994$ census graphs and on $3{,}600$ random connected graphs with $8 \le n \le 13$ (random trees and generic connected graphs) without a single violation, the smallest slack being $9.71$; the independent script is \path{verification/phase3_independent.py}.
+Both ingredients of Theorem~\ref{thm:corrected} --- the Laplacian Brouwer inequality of \cite{KT2026} and its signless counterpart of \cite{SignlessBrouwer2026} --- are 2026 arXiv preprints at the time of writing, so the two displays are conditional on them; the layer-by-layer bounds in Theorem~\ref{thm:unconditional} are unconditional. The corrected bound was additionally tested on all $994$ census graphs and on $3{,}600$ random connected graphs with $8 \le n \le 13$ (random trees and generic connected graphs) without a single violation, the smallest slack being $9.71$; the independent script is \path{verification/phase3_independent.py}.
 
 \section{Scope of the Lean~4 Arithmetic Verification}\label{sec:verification}
-The companion Lean modules verify concrete integer matrix certificates, scaled integer Bessel and majorization lemmas, and polynomial inequalities. The spectral lemma assumes integer spectral data, Parseval and Rayleigh expansion hypotheses; it does not establish the real spectral theorem. The graph-to-matrix bridge, graph-family identities, real Ky Fan principle, full census and universal graph-level bounds are not formally verified. The analytical proofs use the cited mathematical literature. The initial floating-point census alone is not a certified minimality proof. The companion script \path{python/phase2_exact_atlas.py} independently checks the graph-level classification on the NetworkX graph atlas using integer characteristic polynomials and rational root intervals, including multiplicities. Its checks cover all $995$ connected graphs of orders $2$--$7$, with no unresolved graph-level comparisons. The signless check uses the larger index range $1\le k\le n$ from the 2026 restatement; the non-path counterexamples in the classification also violate Question~1.
+The companion Lean modules verify concrete integer matrix certificates, scaled integer Bessel and majorization lemmas, and polynomial inequalities. The spectral lemma assumes integer spectral data, Parseval and Rayleigh expansion hypotheses; it does not establish the real spectral theorem. For the six-vertex broom $B(4,2)$, \texttt{B42\_shortest\_spec} verifies the shortest distance of each ordered vertex pair from the five graph edges, and \texttt{B42\_edge\_signless\_certificate} checks the integer witness on the matrix constructed from those distances. The real Ky Fan inequality used to interpret that witness remains a paper-level step; the other graph-to-matrix bridges, the full census, and the universal graph-level bounds are not formalized. The analytical proofs use the cited mathematical literature. The initial floating-point census alone is not a certified minimality proof. The companion script \path{python/phase2_exact_atlas.py} independently checks the graph-level classification on the NetworkX graph atlas using integer characteristic polynomials and rational root intervals, including multiplicities. It checks all applicable ranks for the $995$ connected graphs of orders $2$--$7$. The exact census CI job exports graph6 identifiers, violating ranks, and rational enclosures for the counterexamples. The signless check uses the larger index range $1\le k\le n$ from the 2026 restatement; the non-path counterexamples in the classification also violate Question~1.
 
 \section*{Statements and declarations}
 \emph{(To be confirmed by the authors before submission; adapt to the venue's required format.)}
@@ -238,7 +250,7 @@ The companion Lean modules verify concrete integer matrix certificates, scaled i
 All data and code are in the public repository \url{https://github.com/Pasukalu/distance-brouwer-refutation}: the Lean~4 development in \texttt{lean/}, the exhaustive enumerators in \texttt{cpp/} and \texttt{python/}, the independent census and certificate checker in \path{verification/phase3_independent.py}, and the reviewer-facing reports in \texttt{verification/}. Both PDFs can be rebuilt by CI from the \LaTeX{} sources.
 
 \noindent\textbf{Independent verification.}
-The census, the six rational certificates, the corrected bound and the $\Theta(n^3)$ families were reproduced by a second, independently written implementation; the results agree with the tables in this paper. The Lean build is green in CI, uses no \texttt{sorry}, and the 18 audited theorems depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (the CI log is public).
+The census, the six rational certificates, the corrected bound and the $\Theta(n^3)$ families were reproduced by a second, independently written implementation; the results agree with the tables in this paper. The Lean build checks the current declarations, uses no \texttt{sorry}, and the 20 audited declarations depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (reported by \texttt{lake build}).
 
 \noindent\textbf{Use of AI tools.}
 The manuscript, the code and the formalization were prepared with substantial AI assistance. Every mathematical statement reported here was independently re-derived or computationally reproduced, and every reference was checked against Crossref and arXiv records on 2026-11-26. The authors take full responsibility for the content.
@@ -254,11 +266,6 @@ Linear Multilinear Algebra \textbf{69} (2021), 2423--2440.
 M.~Aouchiche and P.~Hansen,
 \emph{Two Laplacians for the distance matrix of a graph},
 Linear Algebra Appl. \textbf{439} (2013), 21--33.
-
-\bibitem{Bai2011}
-H.~Bai,
-\emph{The Grone--Merris conjecture},
-Trans. Amer. Math. Soc. \textbf{363} (2011), 4463--4474.
 
 \bibitem{BH2012}
 A.~E.~Brouwer and W.~H.~Haemers,

@@ -1,7 +1,5 @@
 /-!
-# Complete Formal Refutation and Correction of the Distance Laplacian and
-# Distance Signless Laplacian Brouwer-Type Conjectures
-# (Zhou–Wang–Chai 2025 & Alhevaz–Baghipur–Ganie–Pirzada 2021)
+# Arithmetic certificates and auxiliary lemmas for two distance-spectral bounds
 
 This self-contained, zero-dependency Lean 4.36.0 module formally verifies:
 0. Abstract Foundations:
@@ -16,10 +14,12 @@ This self-contained, zero-dependency Lean 4.36.0 module formally verifies:
 1. Minimal Counterexamples to Zhou–Wang–Chai (2025) (`D^L`):
    - `P_4` (n = 4, r = 2), `K_{1,3}` (n = 4, r = 2), `P_5` (n = 5, r = 3),
      and non-path tree `B(3, 2)` (n = 5, r = 3).
-2. Minimal Non-Path Counterexamples to Alhevaz–Baghipur–Ganie–Pirzada (2021) (`D^Q`):
+2. Non-path witnesses for Question 1 of Alhevaz et al. (2021) (`D^Q`):
    - Non-path broom tree `B(4, 2)` (n = 6, k = 3) and unicyclic lollipop `L(3, 3)`
      (n = 6, k = 3), including machine-checked proofs of distance-matrix validity,
      Wiener index, non-path vertex degree, and pairwise orthogonal integer Ky Fan certificates.
+   - For `B(4,2)`, a verified edge-list-to-distance bridge also connects the actual
+     graph to the existing signless certificate; the real Ky Fan theorem is not formalized.
 3. Universal `Θ(n^3)` Schur Diagonal Refutation Theorems (All `n`):
    - Inductive proof of `6 W(P_n) = n(n^2 - 1)` (`wiener_path_closed_form`).
    - Inductive proof of the closed-form top-`2t` transmission sum (`sumEndTrPath_closed_form`).
@@ -433,7 +433,7 @@ theorem B32_refutes_DL_conjecture :
       (wiener D_B32 + binom3 5) = true := by decide
 
 /-!
-## Part 2: Minimal Non-Path Counterexamples to Alhevaz–Baghipur–Ganie–Pirzada (2021) (`D^Q`)
+## Part 2: Non-path witnesses for Question 1 of Alhevaz et al. (2021) (`D^Q`)
 -/
 
 def D_B42 : Fin 6 → Fin 6 → Int :=
@@ -446,6 +446,77 @@ def D_B42 : Fin 6 → Fin 6 → Int :=
     [4, 3, 2, 1, 2, 0]
   ]
 
+/-- The five unordered edges of the six-vertex broom: the path 0–1–2–3
+with leaves 4 and 5 attached to vertex 3. -/
+def B42_edges : List (Fin 6 × Fin 6) :=
+  [(0, 1), (1, 2), (2, 3), (3, 4), (3, 5)]
+
+/-- Adjacency in the simple undirected graph specified by the edge list. -/
+def B42_adj (u v : Fin 6) : Bool :=
+  B42_edges.contains (u, v) || B42_edges.contains (v, u)
+
+/-- A walk of length at most the given budget: either stop at the target or
+take one incident edge and spend the remaining budget. -/
+def WalkWithin {n : Nat} (adj : Fin n → Fin n → Bool) : Nat → Fin n → Fin n → Prop
+  | 0, u, v => u = v
+  | k + 1, u, v => u = v ∨ ∃ w, adj u w = true ∧ WalkWithin adj k w v
+
+/-- Finite decision procedure for bounded walks. -/
+def reachesWithin {n : Nat} (adj : Fin n → Fin n → Bool) : Nat → Fin n → Fin n → Bool
+  | 0, u, v => u == v
+  | k + 1, u, v =>
+    (u == v) || (List.finRange n).any (fun w => adj u w && reachesWithin adj k w v)
+
+theorem reachesWithin_iff {n : Nat} (adj : Fin n → Fin n → Bool)
+    (k : Nat) (u v : Fin n) :
+    reachesWithin adj k u v = true ↔ WalkWithin adj k u v := by
+  induction k generalizing u with
+  | zero => simp [reachesWithin, WalkWithin]
+  | succ k ih => simp [reachesWithin, WalkWithin, List.mem_finRange, ih]
+
+/-- Enumerate budgets in increasing order; return the first one that reaches
+the target. Failure is explicit and never interpreted as a distance. -/
+def B42_shortest (u v : Fin 6) : Option Nat :=
+  (List.range 6).find? (fun k => reachesWithin B42_adj k u v)
+
+private theorem B42_reachability_table :
+    ((List.finRange 6).all fun u => (List.finRange 6).all fun v =>
+      let d := (D_B42 u v).toNat
+      (B42_shortest u v == some d) &&
+      reachesWithin B42_adj d u v &&
+      (List.range d).all (fun k => !(reachesWithin B42_adj k u v))) = true := by
+  decide
+
+/-- For every ordered vertex pair, the computed distance agrees with the
+published table and is attained by a walk, with no shorter walk. -/
+theorem B42_shortest_spec (u v : Fin 6) :
+    let d := (D_B42 u v).toNat
+    B42_shortest u v = some d ∧ WalkWithin B42_adj d u v ∧
+      ∀ k < d, ¬ WalkWithin B42_adj k u v := by
+  dsimp only
+  have hu := List.all_eq_true.mp B42_reachability_table u (List.mem_finRange u)
+  have hv := List.all_eq_true.mp hu v (List.mem_finRange v)
+  simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', List.all_eq_true,
+    List.mem_range, reachesWithin_iff] at hv ⊢
+  exact ⟨hv.1.1, hv.1.2, fun k hk h => by
+    have ht := (reachesWithin_iff B42_adj k u v).mpr h
+    rw [hv.2 k hk] at ht
+    contradiction⟩
+
+/-- Materialize the verified edge-list distances as an integer matrix.
+The failure sentinel is unreachable by `B42_shortest_spec`. -/
+def B42_edgeDistance (u v : Fin 6) : Int :=
+  match B42_shortest u v with
+  | some d => Int.ofNat d
+  | none => -1
+
+theorem B42_edgeDistance_eq : B42_edgeDistance = D_B42 := by
+  funext u v
+  unfold B42_edgeDistance
+  rw [(B42_shortest_spec u v).1]
+  have hn : ∀ a b : Fin 6, 0 ≤ D_B42 a b := by decide
+  exact Int.toNat_of_nonneg (hn u v)
+
 theorem B42_valid_distance : isValidGraphDistance D_B42 = true := by decide
 theorem B42_wiener : wiener D_B42 = 32 := by decide
 theorem B42_not_a_path : degreeOf D_B42 ⟨3, by omega⟩ = 3 := by decide
@@ -456,6 +527,18 @@ theorem B42_refutes_DQ_conjecture :
       (vecOfList 6 [2, 1, 1, 1, 2, 2])
       (vecOfList 6 [3, -2, 0, 0, -1, -1])
       (wiener D_B42 + binom3 5) = true := by decide
+
+/-- The integer Ky Fan witness on the signless Laplacian generated from
+the broom's edges. The general real Ky Fan inequality used to interpret
+this certificate as a spectral violation remains a paper-level step. -/
+theorem B42_edge_signless_certificate :
+    kyFan3Cert (distSignlessLaplacian B42_edgeDistance)
+      (vecOfList 6 [0, 0, 0, 0, 1, -1])
+      (vecOfList 6 [2, 1, 1, 1, 2, 2])
+      (vecOfList 6 [3, -2, 0, 0, -1, -1])
+      (wiener B42_edgeDistance + binom3 5) = true := by
+  rw [B42_edgeDistance_eq]
+  exact B42_refutes_DQ_conjecture
 
 def D_L33 : Fin 6 → Fin 6 → Int :=
   matOfRows 6 [
@@ -621,6 +704,8 @@ end DistanceBrouwerRefutation
 #print axioms DistanceBrouwerRefutation.P5_refutes_DL_conjecture
 #print axioms DistanceBrouwerRefutation.B32_refutes_DL_conjecture
 #print axioms DistanceBrouwerRefutation.B42_refutes_DQ_conjecture
+#print axioms DistanceBrouwerRefutation.B42_shortest_spec
+#print axioms DistanceBrouwerRefutation.B42_edge_signless_certificate
 #print axioms DistanceBrouwerRefutation.L33_refutes_DQ_conjecture
 #print axioms DistanceBrouwerRefutation.sumEndTrPath_closed_form
 #print axioms DistanceBrouwerRefutation.wiener_path_closed_form

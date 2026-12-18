@@ -44,7 +44,7 @@
 \maketitle
 
 \begin{abstract}
-本文研究两类 Brouwer 型距离谱上界：Zhou、Wang 与 Chai（2025）的距离拉普拉斯猜想，以及 Alhevaz、Baghipur、Ganie 与 Pirzada（2021）在「问题 1」中提出的非路径图距离无符号拉普拉斯上界。Huang（2026）已知前者有反例；Alhevaz 等也曾报告后者的计算反例。「问题 1」不同于同一篇论文的正式「猜想 1」。我们用有理根隔离区间核对了 2 至 7 阶全部 $995$ 个非同构连通图的违例分类。距离拉普拉斯侧最早在四阶出现 $P_4$ 与 $K_{1,3}$ 两个反例；无符号侧最早在六阶出现六个非路径反例。七阶两类违例分别为 $61$ 个和 $16$ 个，且九个直径为五的非路径图全部同时违反两条上界。我们给出六个有理 Rayleigh 证书，并用 Schur 对角主序证明扫帚树和单圈棒棒糖图两族的违例量为 $\Theta(n^3)$。长路径也违反同形的两个不等式，但只有距离拉普拉斯猜想适用于路径。利用距离阈值分解及两篇普通图拉普拉斯谱不等式的预印本，我们推导了两类矩阵的替代界 $W(G)+\diam(G)\binom{r+1}{2}$，并另给出一个无条件的距离拉普拉斯界。Lean~4 代码验证整数证书与辅助引理，不涵盖一般实谱定理或完整的图层面结论。
+本文研究两类 Brouwer 型距离谱上界：Zhou、Wang 与 Chai（2025）的距离拉普拉斯猜想，以及 Alhevaz、Baghipur、Ganie 与 Pirzada（2021）在「问题 1」中提出的非路径图距离无符号拉普拉斯上界。Huang（2026）已知前者有反例；Alhevaz 等也曾报告后者的计算反例。「问题 1」不同于同一篇论文的正式「猜想 1」。我们用有理根隔离区间核对了 2 至 7 阶全部 $995$ 个非同构连通图的违例分类。距离拉普拉斯侧最早在四阶出现 $P_4$ 与 $K_{1,3}$ 两个反例；无符号侧最早在六阶出现六个非路径反例。七阶两类违例分别为 $61$ 个和 $16$ 个，且九个直径为五的非路径图全部同时违反两条上界。我们给出六个有理 Rayleigh 证书，并用 Schur 对角主序证明扫帚树和单圈棒棒糖图两族的违例量为 $\Theta(n^3)$。长路径也违反同形的两个不等式，但只有距离拉普拉斯猜想适用于路径。利用距离阈值分解及两篇普通图拉普拉斯谱不等式的预印本，我们推导了两类矩阵的替代界 $W(G)+\diam(G)\binom{r+1}{2}$，并利用距离阈值图的边数，给出两类矩阵各自的无条件上界。Lean~4 代码验证整数证书与辅助引理，不涵盖一般实谱定理或完整的图层面结论。
 
 \noindent\textbf{关键词：}距离拉普拉斯矩阵；距离无符号拉普拉斯矩阵；Brouwer 猜想；Wiener 指标；Schur 控制；Ky Fan 不等式；Lean~4 形式化验证。
 \end{abstract}
@@ -133,9 +133,22 @@ $L(3,3)$ & 6 & $D^Q$ & 3 & $41$ & $1888/45$ & $(1,-1,0,0,0,0)$, $(1,1,1,1,1,2)$,
 \[
 U_r(G) \le W(G) + D\binom{r+1}{2}, \qquad M_r^Q(G) \le W(G) + D\binom{r+1}{2}
 \]
-分别依赖于距离阈值图对应的普通拉普拉斯与普通无符号拉普拉斯 Brouwer 不等式 \cite{KT2026,SignlessBrouwer2026}；仅依赖 Bai 的 Grone--Merris 定理 \cite{Bai2011} 亦有无条件界 $U_r(G)\le W(G)+\binom{r+1}{2}+(D-1)\frac{nr}{2}$。
+分别依赖两篇预印本给出的普通拉普拉斯与普通无符号拉普拉斯 Brouwer 不等式 \cite{KT2026,SignlessBrouwer2026}。
 \end{theorem}
 
+\begin{theorem}[无条件的距离阈值层上界]\label{thm:unconditional-zh}
+设 $G$ 为 $n\ge2$ 阶连通图，直径为 $D$。对 $2\le s\le D$，令 $m_s$ 为在 $G$ 中距离至少为 $s$ 的无序顶点对数。记 $t_L=n\min(r,n-1)$、$t_Q=n+(n-2)r$。对每个 $1\le r\le n$，
+\begin{align}
+ U_r(G)&\le t_L+\sum_{s=2}^D\min(2m_s,t_L),\\
+ M_r^Q(G)&\le t_Q+\sum_{s=2}^D\min(2m_s,t_Q).
+\end{align}
+两式右端分别不超过 $W(G)+t-\binom n2+(D-1)\lfloor t/2\rfloor$（取对应的 $t$）。当 $D=1$ 时，两式均取等号。
+\end{theorem}
+\begin{proof}
+对阈值图 $Y_s$ 加一条边 $\{u,v\}$，普通拉普拉斯矩阵增加 $(e_u-e_v)(e_u-e_v)^\top$，无符号拉普拉斯矩阵增加 $(e_u+e_v)(e_u+e_v)^\top$，其中 $e_u$ 为标准坐标向量。两种增量均为半正定。补边至完全图 $K_n$ 后，前 $r$ 大特征值之和分别为 $t_L,t_Q$，给出逐层上界。两类矩阵又都半正定，且迹均为 $2m_s$，所以可在每层取两个上界的较小值。第一层本身就是 $K_n$，再用 Ky Fan 次可加性即可得到两式。最后，由 $\min(2m_s,t)\le m_s+\lfloor t/2\rfloor$、$\sum_{s=2}^D m_s=W(G)-\binom n2$ 得到简化形式。$D=1$ 时没有额外的层，故两式取等。
+\end{proof}
+
+这个结果不依赖两篇普通图 Brouwer 不等式的预印本，也不声称总比定理~\ref{thm:corr-zh} 的条件上界更紧。
 图~\ref{fig:prof-zh} 直观展示了 $B(28,2)$（$n=30, D=28$）上原不等式的违例区间与修正上界的对比。
 
 \begin{figure}[!htbp]
@@ -146,14 +159,16 @@ U_r(G) \le W(G) + D\binom{r+1}{2}, \qquad M_r^Q(G) \le W(G) + D\binom{r+1}{2}
 \end{figure}
 
 \section{Lean~4 算术验证的范围}
-伴随 Lean 模块检查整数矩阵证书、整数域的缩放 Bessel 与主序引理以及多项式不等式。一般实数谱分解、图距离到矩阵的桥接、完整图族恒等式、穷举分类及普适谱上界尚未完整形式化。最初的浮点普查本身不能证明最小性。另用 \path{python/phase2_exact_atlas.py} 在 NetworkX 图谱上以整数特征多项式和有理根隔离区间（计重数）核对 $2$ 至 $7$ 阶全部 $995$ 个连通图，所有图层面的分类均已判定。无符号侧复算也包括 2026 年重述增加的 $k=1$，而所报告的非路径反例同时违反原「问题 1」。
+Lean~4 模块检查整数矩阵证书、缩放 Bessel 与主序引理以及多项式不等式。对六阶扫帚树 $B(4,2)$，模块从五条边验证全部 $36$ 个有序顶点对的最短距离，并检查由这些距离构造的无符号拉普拉斯矩阵上的整数证书。将证书转成谱反例仍依赖纸面上的实数 Ky Fan 不等式。其他图的对应桥接、完整图族恒等式、穷举分类及普适上界尚未形式化。
+
+精确普查代码使用整数特征多项式和有理根隔离区间（计重数），在 NetworkX 图谱的 $995$ 个二至七阶连通图上逐秩判定，并导出反例的 graph6 编码、违例秩和有理区间。最初的浮点普查本身不能证明最小性。无符号侧也复算 2026 年重述增加的 $k=1$；所列非路径反例同时违反原「问题 1」。
 
 \section*{声明与数据可用性}
 \emph{（投稿前须由作者确认并按目标期刊格式改写。）}
 
 \noindent\textbf{数据与代码：}全部数据与代码见\href{https://github.com/Pasukalu/distance-brouwer-refutation}{公开仓库}；Lean~4 形式化位于 \texttt{lean/}，穷举枚举器位于 \texttt{cpp/} 与 \texttt{python/}，独立复算脚本为 \path{verification/phase3_independent.py}，审稿报告位于 \texttt{verification/}。
 
-\noindent\textbf{独立验证：}普查、六个有理证书、修正界与 $\Theta(n^3)$ 族均由第二套独立实现复算，结果与本文表格一致。Lean 构建在 CI 中通过，无 \texttt{sorry}。18 条声明的公理审计明细见仓库记录。
+\noindent\textbf{独立验证：}普查、六个有理证书、修正界与 $\Theta(n^3)$ 族均由第二套独立实现复算，结果与本文表格一致。Lean 构建无 \texttt{sorry}。20 条声明的公理审计明细见仓库记录。
 
 \noindent\textbf{AI 工具使用：}本文、代码与形式化在 AI 辅助下完成；所有数学命题均经独立重新推导或计算复现，所有参考文献均于 2026-11-26 对照 Crossref/arXiv 核对。作者对全部内容负责。
 
@@ -168,11 +183,6 @@ Linear Multilinear Algebra \textbf{69} (2021), 2423--2440.
 M.~Aouchiche and P.~Hansen,
 \emph{Two Laplacians for the distance matrix of a graph},
 Linear Algebra Appl. \textbf{439} (2013), 21--33.
-
-\bibitem{Bai2011}
-H.~Bai,
-\emph{The Grone--Merris conjecture},
-Trans. Amer. Math. Soc. \textbf{363} (2011), 4463--4474.
 
 \bibitem{BH2012}
 A.~E.~Brouwer and W.~H.~Haemers,

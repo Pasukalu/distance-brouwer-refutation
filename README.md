@@ -26,9 +26,10 @@ This repository studies two Brouwer-type distance-spectral upper bounds:
 - **Alternative diameter-dependent bounds:**
   Under the ordinary graph Brouwer inequalities (see below), for every connected graph $G$ of order $n \ge 2$ and diameter $D = \operatorname{diam}(G)$, and every $1 \le r \le n$,
   $$U_r(G) \le W(G) + D\binom{r+1}{2}, \qquad M_r^Q(G) \le W(G) + D\binom{r+1}{2}.$$
-  The Laplacian and signless bounds respectively use [Kothari–Tudose](https://arxiv.org/abs/2606.12197) and [Yuan–Zhang](https://arxiv.org/abs/2609.31355). An unconditional distance Laplacian fallback is $U_r(G)\le W(G)+\binom{r+1}{2}+(D-1)nr/2$.
-- **Lean 4 arithmetic verification (18 audited theorems):**
-  Integer certificates, the scaled majorization/Bessel core lemma, the path/broom/lollipop family inequalities and the corrected-bound core lemmas are kernel-checked with zero `sorry`; every audited theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (the `#print axioms` output is in the public CI log). Real spectral theory, the graph-to-matrix bridge, the full census and the universal graph-level statements are **not** formalized. The floating-point census is supplemented by a separate rational interval check. No first-refutation claim is made.
+  The Laplacian and signless bounds respectively use [Kothari–Tudose](https://arxiv.org/abs/2606.12197) and [Yuan–Zhang](https://arxiv.org/abs/2609.31355).
+  An **unconditional** bound for either matrix is $t+\sum_{s=2}^{D}\min(2m_s,t)$, where $m_s$ counts vertex pairs at distance at least $s$ and $t=n\min(r,n-1)$ (Laplacian) or $t=n+(n-2)r$ (signless). It only uses the complete-graph spectrum and the trace of each threshold layer.
+- **Lean 4 arithmetic verification (20 audited declarations):**
+  Integer certificates, the scaled majorization/Bessel core lemma, the path/broom/lollipop family inequalities and the corrected-bound core lemmas are kernel-checked with zero `sorry`; every audited theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (the `#print axioms` output is in the public CI log). For $B(4,2)$, Lean also verifies the shortest distances from the five graph edges and checks the integer witness on the resulting matrix. The general real Ky Fan theorem, other graph-to-matrix bridges, the full census and the universal graph-level statements are **not** formalized. The floating-point census is supplemented by a separate rational interval check. No first-refutation claim is made.
 
 ## Repository Structure
 
@@ -37,7 +38,7 @@ This repository studies two Brouwer-type distance-spectral upper bounds:
 ├── lean/
 │   ├── lean-toolchain                  # Lean 4.36.0
 │   ├── lakefile.toml                   # Zero-dependency Lake build config
-│   ├── DistanceBrouwerRefutation.lean  # 15 core theorems + #print axioms audit
+│   ├── DistanceBrouwerRefutation.lean  # 17 audited declarations, including the broom bridge
 │   └── KyFanSpectral.lean              # Integer Bessel/Ky Fan lemmas and arithmetic distance decomposition
 ├── cpp/
 │   └── enum_n7.cpp                     # Exact isomorphism-free enumerator of all 853 connected 7-vertex graphs
@@ -47,7 +48,7 @@ This repository studies two Brouwer-type distance-spectral upper bounds:
 │   └── phase2_exact_atlas.py           # Phase-II exact-root-interval census (SymPy intervals)
 ├── verification/
 │   ├── phase3_independent.py           # Independent generator + census + certificates + stress tests
-│   ├── check_lean_hygiene.py           # CI guard: no sorry/axiom, exactly 18 axiom audits
+│   ├── check_lean_hygiene.py           # CI guard: no sorry/axiom, exactly 20 axiom audits
 │   ├── peer-review-report.md           # Independent referee report
 │   ├── originality-audit.md            # Priority / novelty audit with verified metadata
 │   ├── formalization-coverage.md       # Theorem-by-theorem Lean coverage and gaps
@@ -73,7 +74,7 @@ g++ -O3 cpp/enum_n7.cpp -o enum_n7 && ./enum_n7 > n7_masks.txt
 python3 -m pip install -r requirements.txt
 python3 python/verify_all.py
 python3 python/analyze_n7_and_plot.py
-python3 python/phase2_exact_atlas.py
+python3 python/phase2_exact_atlas.py --output exact-census.json
 
 # 4. Compile English & Chinese papers
 (cd paper && lualatex paper_en.tex && lualatex paper_en.tex && lualatex paper_zh.tex && lualatex paper_zh.tex)
@@ -82,7 +83,7 @@ python3 python/phase2_exact_atlas.py
 
 ## Independent verification (phase 3)
 
-A second implementation (`verification/phase3_independent.py`, no shared code with `python/verify_all.py`) regenerates the graph set from scratch, recomputes every spectrum and re-verifies every certificate. The numerical workflow runs it for relevant changes. Separately, the [interval census](python/phase2_exact_atlas.py) verifies the graph-level counts using integer characteristic polynomials and rational root intervals on all 995 NetworkX atlas graphs of orders 2–7 that are connected. Results:
+A second implementation (`verification/phase3_independent.py`, no shared code with `python/verify_all.py`) regenerates the graph set from scratch, recomputes every spectrum and re-verifies every certificate. The numerical workflow runs it for relevant changes. Separately, the [interval census](python/phase2_exact_atlas.py) verifies the graph-level counts using integer characteristic polynomials and rational root intervals on all 995 connected NetworkX atlas graphs of orders 2–7. The workflow includes a separate exact job: an unresolved rank comparison fails the job, and the JSON artifact records each counterexample by graph6, matrix, rank, scope, and interval. Results:
 
 | Check | Result |
 |---|---|

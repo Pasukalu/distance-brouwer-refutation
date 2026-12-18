@@ -32,3 +32,21 @@ jobs:
           path: |
             n7_masks.txt
             paper/figures/
+
+  exact-interval-census:
+    name: Exact interval census
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Certify all ranks within each applicable scope
+        run: python python/phase2_exact_atlas.py --output exact-census.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-interval-census
+          path: exact-census.json
+          if-no-files-found: error

@@ -9,7 +9,7 @@ Updated 2026-12-19 after the scope review. The phase-3 reports linked below docu
 - **Scope and priority (signless side).** [Alhevaz et al. (2021), §4](https://www.academia.edu/99033406/Brouwer_type_conjecture_for_the_eigenvalues_of_distance_signless_Laplacian_matrix_of_a_graph) confirms that the authors already reported computational counterexamples to **Question 1** for $k=3,4$. That question concerns $W(G)+\binom{k+2}{3}$ on connected non-path graphs and $2\le k\le n$. Their formal **Conjecture 1** concerns $W(G)+\binom{k+1}{2}\bigl(n-(2k+1)/3\bigr)$ on all connected graphs and $1\le k\le n$. [Zhang, Wang and Miao (2026)](https://doi.org/10.1007/s10878-026-01488-3) restated the Question 1 bound with $1\le k\le n$. This work studies the Question 1 bound; it does not refute the formal conjecture or claim priority for refuting Question 1.
 - The original floating-point census is not a proof of spectral classification. The separate rational-interval atlas check covers all 995 connected graphs of orders 2–7, with no unresolved graph-level classifications.
 - Paths are outside the domain of the signless inequality.
-- Lean checks arithmetic statements, not the real spectral theorem, and not the graph-to-matrix bridge.
+- Lean verifies the edge-list-to-distance bridge and integer certificate for the six-vertex broom only. The real Ky Fan step and other graph-to-matrix bridges remain paper-level.
 
 ## Corrected arithmetic (verified exactly in this phase)
 
@@ -22,7 +22,7 @@ Updated 2026-12-19 after the scope review. The phase-3 reports linked below docu
 ## Independence and reproduction (phase 3)
 
 - Second implementation, no shared code: graph generation, spectra, certificates, corrected-bound stress test ($0/3600$ violations), $\Theta(n^3)$ families to $n=150$. All census counts reproduce exactly: $D^L$ $0,2,6,19,61$; $D^Q$ non-path $0,0,0,6,16$; $0/994$ corrected violations; $9$ diameter-5 non-path graphs, all violating.
-- Lean: CI `lake build` green; 18 `#print axioms` outputs; all in $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$; no `sorryAx`; hygiene guard added to CI.
+- Lean: `lake build` checks 20 audited declarations; all in $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$; no `sorryAx`; hygiene guard added to CI.
 - A false alarm in this phase (an initial DFS-based census giving inflated counts) was traced to the reviewer's own code and is recorded in the peer-review report.
 
 ## Remaining publication gates
@@ -30,4 +30,4 @@ Updated 2026-12-19 after the scope review. The phase-3 reports linked below docu
 - Before any new release, confirm the revised PDFs and update publication metadata. The existing release was not changed by this revision.
 - Author identity, affiliation, ORCID, licence and the final AI disclosure statement: require the human author.
 - Record one authenticated MathSciNet/zbMATH search and a "Note added" paragraph before submission.
-- The corrected universal bound is conditional on two 2026 arXiv preprints (Kothari–Tudose, arXiv:2606.12197; Yuan–Zhang, arXiv:2609.31355); the paper states the unconditional fallback bound as well.
+- The corrected universal bound is conditional on two 2026 arXiv preprints (Kothari–Tudose, arXiv:2606.12197; Yuan–Zhang, arXiv:2609.31355); the separate layer-by-layer upper bounds for both matrices are unconditional.

@@ -3,7 +3,7 @@
 Checks, for every *.lean file in lean/:
   * no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`
     outside comments;
-  * the number of `#print axioms` audit lines is exactly 18;
+  * the number of `#print axioms` audit lines is exactly 20;
   * prints the audited theorem names so reviewers can diff them against
     verification/formalization-coverage.md.
 
@@ -22,7 +22,7 @@ FORBIDDEN = {
     "unsafe": r"^\s*unsafe\s",
     "partial": r"^\s*partial\s",
 }
-EXPECTED_AXIOM_AUDITS = 18
+EXPECTED_AXIOM_AUDITS = 20
 
 
 def strip_comments(text: str) -> str:

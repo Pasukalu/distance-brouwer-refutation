@@ -1,7 +1,7 @@
 # Formalization coverage report (Lean 4)
 
-**Project:** `lean/DistanceBrouwerRefutation.lean` (15 audited theorems) + `lean/KyFanSpectral.lean` (3 audited theorems), Lean `v4.36.0`, zero dependencies, GPL-compatible MIT repository licence.
-**Evidence date:** 2026-11-26.
+**Project:** `lean/DistanceBrouwerRefutation.lean` (17 audited declarations) + `lean/KyFanSpectral.lean` (3 audited declarations), Lean `v4.36.0`, zero dependencies, GPL-compatible MIT repository licence.
+**Evidence:** Lean 4.36.0 local rebuild on the revision branch. The historical CI record below was collected on 2026-11-26.
 
 ## 1. Build and hygiene evidence (from CI, not from the author's claims)
 
@@ -40,10 +40,10 @@ Legend: **[A]** arithmetic statement, fully formalized and kernel-checked; **[S]
 ## 3. What is *not* formalized
 
 1. **Real symmetric spectral theorem.** No construction of real symmetric matrices, no existence of an orthonormal eigenbasis, no Rayleigh-quotient theory over $\mathbb R$. The spectral lemmas take the spectral data as hypotheses.
-2. **Graph → matrix bridge.** No graph type, no shortest-path distance function, no proof that the integer matrices used are the distance/signless Laplacian matrices of the stated graphs. (The validity predicates `isValidGraphDistance` check metric axioms, which is necessary but not sufficient for realizability by a graph.)
+2. **Graph → matrix bridge.** Fully checked for the specific six-vertex broom: `B42_shortest_spec` certifies all 36 ordered pairs (a walk at the claimed minimum and no shorter walk); `B42_edge_signless_certificate` transports the arithmetic certificate to the matrix generated from the edge list. No general graph-to-matrix theorem or bridge for the other examples is claimed.
 3. **Census.** The 994-graph enumeration, the violation counts and the "0/994" corrected-bound statement are computational, not formalized.
 4. **Universal corrected theorem.** Only the arithmetic core is formalized; the derivation from the spectral decomposition is paper-level.
-5. **Minimality claims** ("unique minimal counterexamples", "exactly six") are numerical, not formalized.
+5. **Minimality claims** are certified by the separate rational-interval Python census on the NetworkX atlas, not formalized in Lean.
 
 ## 4. Statement-to-paper consistency check
 
@@ -53,8 +53,8 @@ The formalized statements were compared with the current `paper/paper_en.tex` an
 - `path_schur_refutation_all_n` matches the paper's $\Delta_P$ formula.
 - The paper's abstract no longer claims that Ky Fan's principle or the graph-level theorems are formalized; §"Scope of the Lean 4 Arithmetic Verification" matches the gaps listed above.
 
-**One residual mismatch to fix:** the README still describes `DistanceBrouwerRefutation.lean` as containing "15 core theorems + `#print axioms` audit" while the paper says 18; both are right (15 + 3), but the wording should be unified.
+The two new broom declarations have separate axiom audits. The old 18-audit record above is retained as historical evidence; the current check expects 17 + 3 = 20.
 
 ## 5. Verification-CI hardening added in this phase
 
-`verification/check_lean_hygiene.py` (run in the `Verify Lean proofs` workflow) fails the build if any `.lean` file contains `sorry`, `admit`, `axiom `, `native_decide`, `unsafe ` or `partial ` outside comments, and asserts that the number of `#print axioms` lines is 18. It also prints the list of audited theorem names so that a reviewer can diff it against this report.
+`verification/check_lean_hygiene.py` (run in the `Verify Lean proofs` workflow) fails the build if any `.lean` file contains `sorry`, `admit`, `axiom `, `native_decide`, `unsafe ` or `partial ` outside comments, and asserts that the number of `#print axioms` lines is 20. It also prints the list of audited theorem names so that a reviewer can diff it against this report.
